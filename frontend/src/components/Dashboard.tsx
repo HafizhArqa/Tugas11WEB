@@ -2,13 +2,15 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ApiError, tasksApi } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import type {
+  AiTaskDraftResponse,
   CreateTaskPayload,
   Task,
   TaskPriority,
   TaskStatus,
 } from '../types';
+import { AiDraftPanel } from './AiDraftPanel';
 import { Navbar } from './Navbar';
-import { TaskModal } from './TaskModal';
+import { TaskModal, type PendingAiDraft } from './TaskModal';
 
 const PRIORITY_LABELS: Record<TaskPriority, string> = {
   low: 'Rendah',
@@ -35,6 +37,9 @@ export function Dashboard() {
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingTask, setEditingTask] = useState<Task | null>(null);
+  const [pendingAiDraft, setPendingAiDraft] = useState<PendingAiDraft | null>(
+    null,
+  );
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -84,12 +89,29 @@ export function Dashboard() {
 
   const handleOpenCreate = () => {
     setEditingTask(null);
+    setPendingAiDraft(null);
     setIsModalOpen(true);
   };
 
   const handleOpenEdit = (task: Task) => {
+    setPendingAiDraft(null);
     setEditingTask(task);
     setIsModalOpen(true);
+  };
+
+  const handleAiDraftReady = (response: AiTaskDraftResponse) => {
+    // Prinsip Human-in-the-Loop: buka modal draf agar user memeriksa & mengonfirmasi dulu
+    setEditingTask(null);
+    setPendingAiDraft({
+      draft: response.draft,
+      meta: response.meta,
+    });
+    setIsModalOpen(true);
+  };
+
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setPendingAiDraft(null);
   };
 
   const handleSaveTask = async (payload: CreateTaskPayload) => {
@@ -100,9 +122,15 @@ export function Dashboard() {
       );
       showToast('Tugas berhasil diperbarui.');
     } else {
+      const wasAiDraft = Boolean(pendingAiDraft);
       const created = await tasksApi.create(payload);
       setTasks((prev) => [created, ...prev]);
-      showToast('Tugas baru berhasil ditambahkan.');
+      setPendingAiDraft(null);
+      showToast(
+        wasAiDraft
+          ? 'Draf tugas dari AI berhasil dikonfirmasi dan disimpan ke database.'
+          : 'Tugas baru berhasil ditambahkan.',
+      );
     }
   };
 
@@ -150,10 +178,14 @@ export function Dashboard() {
       <main className="container">
         <section className="hero-row">
           <div>
+            <div className="forge-eyebrow">
+              <span className="forge-dot" aria-hidden="true" />
+              THE FORGE WORKSPACE · TASKVAULT
+            </div>
             <h1>Halo, {user?.name}</h1>
             <p className="hero-subtitle">
-              Kelola daftar tugas kuliah dan proyek pribadi Anda dengan proteksi
-              autentikasi JWT.
+              Tempa dan kelola daftar tugas kuliah serta proyek pribadi Anda
+              dengan proteksi JWT dan Asisten Draf Gemini AI.
             </p>
           </div>
           <button
@@ -185,6 +217,12 @@ export function Dashboard() {
             <strong className="stat-value stat-emerald">{stats.done}</strong>
           </div>
         </section>
+
+        <AiDraftPanel
+          onDraftReady={handleAiDraftReady}
+          onOpenManual={handleOpenCreate}
+          onUnauthorized={logout}
+        />
 
         <section className="toolbar">
           <input
@@ -327,7 +365,8 @@ export function Dashboard() {
       <TaskModal
         isOpen={isModalOpen}
         editingTask={editingTask}
-        onClose={() => setIsModalOpen(false)}
+        aiDraft={pendingAiDraft}
+        onClose={handleCloseModal}
         onSubmit={handleSaveTask}
       />
     </div>

@@ -14,14 +14,15 @@ export function Navbar() {
       <div className="navbar-inner">
         <div className="navbar-brand">
           <div className="brand-icon small" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z" />
-              <path d="M9 12l2 2 4-4" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2c1.8 2.6 3.5 4.8 3.5 7.4a3.5 3.5 0 1 1-7 0c0-1.4.6-2.7 1.4-4-.2 1.4.6 2.2 1.4 2.4-.5-2-.3-4.1.7-5.8z" />
+              <path d="M4 16h16l-2 4H6l-2-4z" />
+              <path d="M7 16v-2h10v2" />
             </svg>
           </div>
           <div>
-            <span className="brand-title">TaskVault</span>
-            <span className="brand-tag">JWT Protected</span>
+            <span className="brand-title">THE FORGE</span>
+            <span className="brand-tag">TaskVault · JWT + Gemini AI</span>
           </div>
         </div>
 
@@ -63,7 +64,8 @@ export function Navbar() {
               <code>Authorization: Bearer {truncatedToken}</code>
             </span>
             <span className="jwt-hint">
-              Dikirim otomatis pada setiap request CRUD ke <code>/api/tasks</code>
+              Dikirim otomatis pada setiap request ke <code>/api/tasks</code> dan{' '}
+              <code>/api/ai/task-draft</code>
             </span>
           </div>
         </div>

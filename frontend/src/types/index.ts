@@ -49,3 +49,19 @@ export interface UpdateTaskPayload {
   status?: TaskStatus;
   dueDate?: string | null;
 }
+
+export interface AiTaskDraftMeta {
+  provider: string;
+  model: string;
+  normalized: boolean;
+  fallbacksApplied: string[];
+  warnings: string[];
+  promptInjectionDetected: boolean;
+  requiresUserConfirmation: true;
+}
+
+export interface AiTaskDraftResponse {
+  message: string;
+  draft: CreateTaskPayload;
+  meta: AiTaskDraftMeta;
+}

@@ -1,14 +1,21 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import type {
+  AiTaskDraftMeta,
   CreateTaskPayload,
   Task,
   TaskPriority,
   TaskStatus,
 } from '../types';
 
+export interface PendingAiDraft {
+  draft: CreateTaskPayload;
+  meta: AiTaskDraftMeta;
+}
+
 interface TaskModalProps {
   isOpen: boolean;
   editingTask: Task | null;
+  aiDraft: PendingAiDraft | null;
   onClose: () => void;
   onSubmit: (payload: CreateTaskPayload) => Promise<void>;
 }
@@ -18,6 +25,7 @@ const CATEGORIES = ['Kuliah', 'Proyek', 'Praktikum', 'Organisasi', 'Pribadi'];
 export function TaskModal({
   isOpen,
   editingTask,
+  aiDraft,
   onClose,
   onSubmit,
 }: TaskModalProps) {
@@ -30,6 +38,8 @@ export function TaskModal({
   const [isSaving, setIsSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const isAiDraftMode = !editingTask && Boolean(aiDraft);
+
   useEffect(() => {
     if (!isOpen) return;
     if (editingTask) {
@@ -39,6 +49,13 @@ export function TaskModal({
       setPriority(editingTask.priority);
       setStatus(editingTask.status);
       setDueDate(editingTask.dueDate ? editingTask.dueDate.slice(0, 10) : '');
+    } else if (aiDraft) {
+      setTitle(aiDraft.draft.title || '');
+      setDescription(aiDraft.draft.description || '');
+      setCategory(aiDraft.draft.category || 'Kuliah');
+      setPriority(aiDraft.draft.priority || 'medium');
+      setStatus(aiDraft.draft.status || 'todo');
+      setDueDate(aiDraft.draft.dueDate ? aiDraft.draft.dueDate.slice(0, 10) : '');
     } else {
       setTitle('');
       setDescription('');
@@ -48,7 +65,7 @@ export function TaskModal({
       setDueDate('');
     }
     setError(null);
-  }, [isOpen, editingTask]);
+  }, [isOpen, editingTask, aiDraft]);
 
   if (!isOpen) return null;
 
@@ -79,7 +96,18 @@ export function TaskModal({
     <div className="modal-overlay" role="dialog" aria-modal="true">
       <div className="modal-card">
         <div className="modal-header">
-          <h2>{editingTask ? 'Edit Tugas' : 'Tambah Tugas Baru'}</h2>
+          <div className="modal-title-group">
+            <h2>
+              {editingTask
+                ? 'Edit Tugas'
+                : isAiDraftMode
+                  ? 'Tinjau Draf Tugas AI'
+                  : 'Tambah Tugas Baru'}
+            </h2>
+            {isAiDraftMode && (
+              <span className="draft-status-pill">Draf · Belum Tersimpan</span>
+            )}
+          </div>
           <button
             type="button"
             className="icon-close"
@@ -89,6 +117,44 @@ export function TaskModal({
             ×
           </button>
         </div>
+
+        {isAiDraftMode && aiDraft && (
+          <div className="hitl-banner" role="status">
+            <strong>Human-in-the-Loop ({aiDraft.meta.provider} · {aiDraft.meta.model}):</strong>{' '}
+            Hasil AI ini baru mengisi form sebagai <strong>draf sementara</strong>{' '}
+            dan <strong>belum tersimpan di PostgreSQL</strong>. Periksa atau ubah
+            isi form di bawah, lalu tekan <em>Konfirmasi &amp; Simpan Tugas</em>.
+          </div>
+        )}
+
+        {isAiDraftMode &&
+          aiDraft &&
+          (aiDraft.meta.promptInjectionDetected ||
+            aiDraft.meta.warnings.length > 0 ||
+            aiDraft.meta.fallbacksApplied.length > 0) && (
+            <div className="norm-warning-box" role="alert">
+              <div className="norm-warning-title">
+                {aiDraft.meta.promptInjectionDetected
+                  ? 'Proteksi Normalizer Aktif (Indikasi Prompt Injection)'
+                  : 'Informasi Normalisasi & Fallback Output'}
+              </div>
+              {aiDraft.meta.warnings.map((warn, idx) => (
+                <p key={idx} className="norm-warning-text">
+                  {warn}
+                </p>
+              ))}
+              {aiDraft.meta.fallbacksApplied.length > 0 && (
+                <div className="fallback-pill-row">
+                  <span className="fallback-label">Fallback diterapkan:</span>
+                  {aiDraft.meta.fallbacksApplied.map((field) => (
+                    <code key={field} className="fallback-pill">
+                      {field}
+                    </code>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
 
         {error && (
           <div className="alert alert-error" role="alert">
@@ -184,7 +250,7 @@ export function TaskModal({
               onClick={onClose}
               disabled={isSaving}
             >
-              Batal
+              {isAiDraftMode ? 'Buang Draf' : 'Batal'}
             </button>
             <button
               type="submit"
@@ -195,7 +261,9 @@ export function TaskModal({
                 ? 'Menyimpan...'
                 : editingTask
                   ? 'Simpan Perubahan'
-                  : 'Simpan Tugas'}
+                  : isAiDraftMode
+                    ? 'Konfirmasi & Simpan Tugas'
+                    : 'Simpan Tugas'}
             </button>
           </div>
         </form>

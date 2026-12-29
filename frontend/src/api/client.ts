@@ -1,4 +1,5 @@
 import type {
+  AiTaskDraftResponse,
   AuthResponse,
   CreateTaskPayload,
   RegisterResponse,
@@ -17,10 +18,12 @@ const USER_STORAGE_KEY = 'taskvault_user';
 
 export class ApiError extends Error {
   status: number;
-  constructor(message: string, status: number) {
+  errorCode?: string;
+  constructor(message: string, status: number, errorCode?: string) {
     super(message);
     this.name = 'ApiError';
     this.status = status;
+    this.errorCode = errorCode;
   }
 }
 
@@ -86,14 +89,16 @@ async function apiRequest<T>(
     if (response.status === 429) {
       throw new ApiError(
         rawMessage ||
-          'Terlalu banyak percobaan login (HTTP 429). Silakan tunggu 1 menit.',
+          'Terlalu banyak permintaan (HTTP 429). Silakan tunggu 1 menit.',
         429,
+        typeof data.error === 'string' ? data.error : undefined,
       );
     }
 
     throw new ApiError(
       rawMessage || `Permintaan gagal dengan status HTTP ${response.status}`,
       response.status,
+      typeof data.error === 'string' ? data.error : undefined,
     );
   }
 
@@ -160,6 +165,17 @@ export const tasksApi = {
   remove(id: string) {
     return apiRequest<{ message: string; id: string }>(`/tasks/${id}`, {
       method: 'DELETE',
+      requireAuth: true,
+    });
+  },
+};
+
+// Endpoint AI dipanggil lewat backend (tidak ada API key Gemini di kode frontend)
+export const aiApi = {
+  generateTaskDraft(prompt: string) {
+    return apiRequest<AiTaskDraftResponse>('/ai/task-draft', {
+      method: 'POST',
+      body: JSON.stringify({ prompt }),
       requireAuth: true,
     });
   },

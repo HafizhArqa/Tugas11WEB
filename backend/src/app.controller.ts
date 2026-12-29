@@ -12,6 +12,7 @@ export class AppController {
         passwordHashing: 'bcrypt',
         securityHeaders: 'helmet',
         rateLimiting: 'throttler',
+        aiDraftHumanInTheLoop: true,
       },
       timestamp: new Date().toISOString(),
     };

@@ -3,6 +3,7 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AiModule } from './ai/ai.module';
 import { AppController } from './app.controller';
 import { AuthModule } from './auth/auth.module';
 import { Task } from './tasks/entities/task.entity';
@@ -50,6 +51,7 @@ import { UsersModule } from './users/users.module';
     UsersModule,
     AuthModule,
     TasksModule,
+    AiModule,
   ],
   controllers: [AppController],
   providers: [

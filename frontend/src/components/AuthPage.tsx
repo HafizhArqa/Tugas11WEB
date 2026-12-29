@@ -57,14 +57,15 @@ export function AuthPage() {
       <div className="auth-card">
         <div className="auth-brand">
           <div className="brand-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z" />
-              <path d="M9 12l2 2 4-4" />
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M12 2c1.8 2.6 3.5 4.8 3.5 7.4a3.5 3.5 0 1 1-7 0c0-1.4.6-2.7 1.4-4-.2 1.4.6 2.2 1.4 2.4-.5-2-.3-4.1.7-5.8z" />
+              <path d="M4 16h16l-2 4H6l-2-4z" />
+              <path d="M7 16v-2h10v2" />
             </svg>
           </div>
           <div>
-            <h1>TaskVault</h1>
-            <p className="brand-subtitle">Manajemen Tugas Pribadi · JWT Auth</p>
+            <h1>THE FORGE</h1>
+            <p className="brand-subtitle">TaskVault Workspace · JWT Auth &amp; Gemini AI</p>
           </div>
         </div>
 
@@ -72,7 +73,7 @@ export function AuthPage() {
           <span className="sec-pill">bcrypt Hash</span>
           <span className="sec-pill">JWT Bearer</span>
           <span className="sec-pill">Helmet Headers</span>
-          <span className="sec-pill">Rate Limit (5/mnt)</span>
+          <span className="sec-pill">Gemini AI HITL</span>
         </div>
 
         <div className="auth-tabs" role="tablist">
