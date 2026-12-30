@@ -1,6 +1,12 @@
-# THE FORGE · TaskVault — Tugas Pekan 11 & Pekan 13 (JWT Auth, Keamanan Dasar & Integrasi Gemini AI)
+# THE FORGE · TaskVault — Tugas Pekan 11, 13 & 14 (JWT Auth, Gemini AI & Production Deployment)
 
-Aplikasi web manajemen tugas pribadi (**THE FORGE · TaskVault**, tema visual Dark Forge obsidian & ember) dengan fitur CRUD penuh pada resource `tasks` yang diproteksi menggunakan **JWT Authentication + Keamanan Dasar (Pekan 11)** dan diperluas dengan **Asisten Draf Tugas AI berbasis Google Gemini API (Pekan 13)** menggunakan prinsip ***Human-in-the-Loop***.
+Aplikasi web manajemen tugas pribadi (**THE FORGE · TaskVault**, tema visual Dark Forge obsidian & ember) dengan fitur CRUD penuh pada resource `tasks` yang diproteksi **JWT Authentication + Keamanan Dasar (Pekan 11)**, diperkaya **AI Forge Assistant berbasis Google Gemini API + *Human-in-the-Loop* (Pekan 13)**, dan telah di-deploy ke **Production Full-Stack (Pekan 14)**.
+
+## Tautan Production Aktif (Pekan 14)
+- **Frontend (Vercel Edge CDN):** https://taskvault-forge-web.vercel.app
+- **Backend API (Vercel Serverless):** https://taskvault-forge-api.vercel.app/api/health
+- **Database Production:** Neon Serverless PostgreSQL 17 (`aws-ap-southeast-1`, migrasi eksplisit via `npm run migration:run`, `synchronize: false`)
+- **Laporan Pekan 14 (PDF / Word):** `docs/Laporan_Tugas14_Deployment_FullStack.pdf` & `docs/Laporan_Tugas14_Deployment_FullStack.docx`
 
 ## Tech Stack
 - **Backend**: NestJS + TypeScript + TypeORM (`backend/`)

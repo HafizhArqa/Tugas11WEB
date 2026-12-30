@@ -2,6 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { PassportStrategy } from '@nestjs/passport';
 import { ExtractJwt, Strategy } from 'passport-jwt';
+import { getJwtSecret } from '../config/env.util';
 import { UsersService } from '../users/users.service';
 
 export interface JwtPayload {
@@ -26,10 +27,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       // Mengambil JWT dari header HTTP: Authorization: Bearer <token>
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
       ignoreExpiration: false,
-      secretOrKey: configService.get<string>(
-        'JWT_SECRET',
-        'taskvault-super-secret-jwt-key-pekan11-ubah-di-production',
-      ),
+      // Audit Konfigurasi Pekan 14: wajib dari env JWT_SECRET tanpa hard-coded fallback
+      secretOrKey: getJwtSecret(configService),
     });
   }
 

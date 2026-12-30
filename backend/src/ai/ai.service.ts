@@ -50,10 +50,17 @@ interface GeminiGenerateContentResponse {
 @Injectable()
 export class AiService {
   private readonly logger = new Logger(AiService.name);
-  private readonly geminiBaseUrl =
-    'https://generativelanguage.googleapis.com/v1beta/models';
 
   constructor(private readonly configService: ConfigService) {}
+
+  private getGeminiBaseUrl(): string {
+    return (
+      this.configService.get<string>('GEMINI_API_BASE_URL') ||
+      'https://generativelanguage.googleapis.com/v1beta/models'
+    )
+      .trim()
+      .replace(/\/+$/, '');
+  }
 
   private getTodayInJakarta(): string {
     try {
@@ -116,7 +123,7 @@ export class AiService {
     }
 
     const todayDate = this.getTodayInJakarta();
-    const endpoint = `${this.geminiBaseUrl}/${encodeURIComponent(model)}:generateContent`;
+    const endpoint = `${this.getGeminiBaseUrl()}/${encodeURIComponent(model)}:generateContent`;
 
     const requestBody = {
       systemInstruction: {

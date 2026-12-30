@@ -10,8 +10,20 @@ import type {
   User,
 } from '../types';
 
-const API_BASE_URL =
-  import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
+function resolveApiBaseUrl(): string {
+  const raw = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+  if (raw) {
+    return raw;
+  }
+  if (import.meta.env.PROD) {
+    throw new Error(
+      'Konfigurasi VITE_API_URL belum diset untuk build production.',
+    );
+  }
+  return 'http://localhost:3001/api';
+}
+
+const API_BASE_URL = resolveApiBaseUrl();
 
 const TOKEN_STORAGE_KEY = 'taskvault_access_token';
 const USER_STORAGE_KEY = 'taskvault_user';
